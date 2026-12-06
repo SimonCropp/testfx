@@ -315,7 +315,8 @@ internal sealed class AzureDevOpsCommandLineProvider : CommandLineOptionsProvide
 
             try
             {
-                _ = new Regex(pattern, RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromMilliseconds(StackFrameFilterMatchTimeoutMs));
+                // Validation only checks that the pattern parses; avoid RegexOptions.Compiled to skip IL emission and JIT for a throw-away instance.
+                _ = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(StackFrameFilterMatchTimeoutMs));
             }
             catch (ArgumentException ex)
             {
