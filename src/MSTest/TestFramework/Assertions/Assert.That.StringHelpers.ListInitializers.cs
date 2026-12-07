@@ -326,12 +326,10 @@ public static partial class AssertExtensions
     private static partial Regex ListInitAddTypeRegex();
 #else
     private static readonly Regex ListInitAddArgument = new(
-        @"Void\s+Add\([^)]+\)\(([^)]+)\)",
-        RegexOptions.Compiled);
+        @"Void\s+Add\([^)]+\)\(([^)]+)\)");
 
     private static readonly Regex ListInitAddType = new(
-        @"Void\s+Add\(([^)]+)\)",
-        RegexOptions.Compiled);
+        @"Void\s+Add\(([^)]+)\)");
 
     private static Regex ListInitAddArgumentRegex() => ListInitAddArgument;
 
