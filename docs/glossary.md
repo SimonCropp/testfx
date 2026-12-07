@@ -8,6 +8,10 @@ This glossary defines key terms and concepts used throughout the MSTest and Micr
 
 An experimental, Microsoft.Testing.Platform-only CI workflow (from [dotnet/sdk#55574](https://github.com/dotnet/sdk/pull/55574), building on the composable filter-provider support added in [testfx#10235](https://github.com/microsoft/testfx/pull/10235)) that narrows a test run to only the tests affected by a given change, using the `Microsoft.Testing.Extensions.AffectedTests` package and a provider-specific storage package (this repository uses `Microsoft.Testing.Extensions.AffectedTests.Storage.AzureDevOps`). A trusted main-branch build runs `--collect-test-map` to publish a per-module test-to-source mapping shard to build-artifact storage; a PR build runs `--affected-tests` to select and execute only the tests whose mapped sources changed since the newest compatible baseline shard. A missing, stale, incompatible, or inaccessible map artifact is treated as an expected fallback state — the extension conservatively runs the full test suite rather than under-selecting — and `eng/validate-affected-tests.ps1` validates the package versions, hook registration, and fallback wiring. See [docs/affected-test-selection.md](affected-test-selection.md). Introduced in [PR #11364](https://github.com/microsoft/testfx/pull/11364).
 
+### agent-trx
+
+A development-version, opt-in tool command (`agent-trx`) registered by the [TrxReport](#trxreport) extension that projects a caller-selected `.trx` report into a new JSONL index. The index holds a header, one record per failure with an excerpt of at most 512 UTF-8 bytes of its message and stack trace, and detail records containing the remaining TRX output as byte-addressed chunks. It is run against the test application after the test run, using `--input-trx` and `--output-jsonl`, and never overwrites an existing output file. The index does not establish whether a run completed, and it is not a replacement for the original exit code, terminal log, or TRX report. See [Index a TRX report for selective retrieval](mtp-for-agents.md#index-a-trx-report-for-selective-retrieval).
+
 ### AOT reflection source generator
 
 The `MSTest.SourceGeneration` generator emits test metadata and invokers for trimming and Native AOT scenarios. Its `AOTSG0001`–`AOTSG0005` warnings describe test class or member shapes that cannot be included in the generated registry. See [AOT source-generator diagnostics](source-generator/diagnostics.md).
@@ -71,6 +75,10 @@ An opt-in MSTest capture feature, enabled by setting `mstest:execution:captureAs
 ### AzureDevOpsReport
 
 An MTP extension (`Microsoft.Testing.Extensions.AzureDevOpsReport`) that formats and reports test results to Azure DevOps pipelines. It generates pipeline-compatible output including TFM and test name details for richer CI reporting. Its optional Extensions-tab Markdown summary is aggregated across modules through artifact post-processing when the SDK advertises the required capability; live publishing to the Azure DevOps Tests tab remains a separate path. When using [MSTest.Sdk](#mstestsdk), opt in with `<EnableMicrosoftTestingExtensionsAzureDevOpsReport>true</EnableMicrosoftTestingExtensionsAzureDevOpsReport>`; the extension is enabled automatically by the `AllMicrosoft` profile. It is not supported in NativeAOT mode (MSTest.Sdk emits a build warning) or VSTest mode.
+
+### Azure Test Plans publishing
+
+An option of the [AzureDevOpsReport](#azuredevopsreport) extension, enabled with `--publish-azdo-test-plan <planId>`, that runs only the automated Test Cases of an Azure Test Plans plan that are associated with the current test module and publishes their outcomes to the plan's test points. It requires `--publish-azdo-test-results` and `--publish-azdo-test-configuration <configurationId>`, and accepts optional, repeatable `--publish-azdo-test-suite <suiteId>` values to restrict selection. Selected tests that do not run are published as `NotExecuted`. Selection fails closed: unknown suites, invalid automated test identifiers, or zero matching points stop the run before any test executes. It cannot be combined with `--retry-failed-tests`.
 
 ### Aspire testing
 
