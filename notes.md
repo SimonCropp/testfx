@@ -19,3 +19,5 @@
 
 ## Task log
 - 2026-12-06: Task 1 (commands), Task 2 (opportunities), Task 7. Next run: prefer Task 6 (run existing benchmarks to find real hotspots) and Task 3.
+- 2026-12-07: Task 2 re-scan + Task 7 (created monthly issue 2026-12). Found RegexOptions.Compiled in ValueExpression.GetRegex (TreeNodeFilter, lazy, per-filter), StackTraceHelper (lazy), AzDO reporter config (PR #1 by efficiency-improver covers AzDO validation). No confident measurable change; no PR. Next: Task 6 (run BenchmarkDotNet on test/Performance/MSTest.Performance.Benchmarks) and measure compiled vs interpreted regex in TreeNodeFilter on many tests.
+- Open PRs 2026-12-07: #1 (efficiency-improver, not mine), #2 (docs). No maintainer instructions seen.
