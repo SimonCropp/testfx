@@ -150,7 +150,7 @@ public static partial class AssertExtensions
     /// <summary>
     /// Cached regular expressions used by the diagnostic text cleanup pipeline.
     /// On NET we use the source-generated regex attribute; on netstandard/net462 we cache
-    /// a single compiled instance to avoid the per-call allocation and JIT cost that a
+    /// a single cached instance to avoid the per-call allocation and JIT cost that a
     /// freshly-constructed <c>Regex</c> would incur on every failed assertion.
     /// </summary>
 #if NET
@@ -158,8 +158,7 @@ public static partial class AssertExtensions
     private static partial Regex CompilerGeneratedDisplayClassRegex();
 #else
     private static readonly Regex CompilerGeneratedDisplayClass = new(
-        @"[A-Za-z0-9_\.]+\+<>c__DisplayClass\d+_\d+\.(\w+(?:\.\w+)*(?:\[[^\]]+\])?)",
-        RegexOptions.Compiled);
+        @"[A-Za-z0-9_\.]+\+<>c__DisplayClass\d+_\d+\.(\w+(?:\.\w+)*(?:\[[^\]]+\])?)");
 
     private static Regex CompilerGeneratedDisplayClassRegex() => CompilerGeneratedDisplayClass;
 #endif
