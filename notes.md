@@ -1,4 +1,4 @@
-# Efficiency Improver memory (last run 2026-12-08)
+# Efficiency Improver memory (last run 2026-12-09)
 ## Commands
 - Repo SDK pinned in global.json (12.0 alpha) NOT installed on runner; ./build.sh needs download -> repo build not validated. System SDKs 8-11 exist.
 - Standalone micro-benchmarks: project in /tmp/gh-aw/agent/bench (outside repo so global.json doesn't apply); set XDG_RUNTIME_DIR=/tmp/gh-aw/agent/xdg DOTNET_CLI_HOME=/tmp/gh-aw/agent/dnhome; add `using System;`.
@@ -20,3 +20,5 @@
 ## Tasks last run
 - 12-06: T1(partial),T2,T3. 12-07: T4,T2,T3,T7. 12-08: T6(assess),T5(no open issues),T4(nothing to fix),T7.
 ## Next run: T3 on backlog (StackTraceHelper Compiled removal needs bench of per-frame cost; only if flagged), T2 rescan other areas (non-regex: LINQ in hot paths, string concat in loops).
+
+- 12-09: T7 only (re-created monthly issue AGAIN; none existed in repo issues - check next run, may be a safe-output/issue-disabled problem). PRs #1,#3 still open drafts, no comments. Rescan of Thread.Sleep/Count() found nothing actionable.
