@@ -202,6 +202,10 @@ An MTP extension (`Microsoft.Testing.Extensions.GitHubActionsReport`) that emits
 
 When using [MSTest.Sdk](#mstestsdk), opt in with `<EnableMicrosoftTestingExtensionsGitHubActionsReport>true</EnableMicrosoftTestingExtensionsGitHubActionsReport>`; the extension is enabled automatically when `TestingExtensionsProfile` is set to `AllMicrosoft`. It is not supported in NativeAOT mode (MSTest.Sdk emits a build warning) or VSTest mode. Introduced in [PR #9541](https://github.com/microsoft/testfx/pull/9541); skipped-test `::warning` annotations were added in [PR #9641](https://github.com/microsoft/testfx/pull/9641).
 
+### GlobalFixtureScopeStarting / GlobalFixtureScopeCompleted
+
+An experimental pair of MSTest attributes (`Microsoft.VisualStudio.TestTools.UnitTesting.GlobalFixtureScopeStartingAttribute` and `GlobalFixtureScopeCompletedAttribute`, `[Experimental("MSTESTEXP")]`) that mark public static, non-generic methods taking a single `FixtureScopeContext` parameter. MSTest runs the starting method immediately before, and the completed method immediately after, each assembly or class initialize or cleanup scope that has a user fixture method to execute. The context reports the scope kind, the assembly name, the class name for class-level scopes, a `ScopeId` shared by the pair, and the fixture `Exception`, which is set only for the completed notification when the fixture failed. Exceptions thrown by either method are reported as warnings and never change the fixture or test outcome. Introduced in [PR #12774](https://github.com/microsoft/testfx/pull/12774).
+
 ## H
 
 ### HangDump
@@ -543,6 +547,12 @@ available in full; cursor-capable interactive output is unchanged.
 
 An MTP class (`Microsoft.Testing.Platform.Extensions.Messages.PropertyBag`) that holds a typed collection of `IProperty` instances attached to a [TestNode](#testnode). Extension authors populate a `PropertyBag` with properties such as `TimingProperty`, `TestFileLocationProperty`, and `TestMetadataProperty` to communicate rich metadata about a test to the platform and to other extensions. A `PropertyBag` enforces that at most one `TestNodeStateProperty` may be present at a time.
 
+## Q
+
+### QuiescentPointAttribute
+
+An experimental MSTest attribute (`Microsoft.VisualStudio.TestTools.UnitTesting.QuiescentPointAttribute`, `[Experimental("MSTESTEXP")]`) that marks a public static, non-generic method with a single `TestContext` parameter that returns `void`, `Task`, or `ValueTask`. After every `TestInterval` completed tests, the scheduler stops admitting new tests, waits until every admitted test and its class or assembly fixture work has finished, invokes the method, and then resumes scheduling. A value of `TestInterval` less than or equal to zero disables the quiescent point. Use it to sample or reset shared process state, such as static caches or environment variables, without racing concurrently running tests. Exceptions thrown by the method are reported as warnings and do not fail any test. Introduced in [PR #12774](https://github.com/microsoft/testfx/pull/12774).
+
 ## R
 
 ### ResourceLockAttribute
@@ -601,6 +611,10 @@ The per-project configuration file for Microsoft.Testing.Platform, placed at the
 
 An abstract base class (`TestFramework.ForTestingMSTest.TestContainer`) in the internal [`TestFramework.ForTestingMSTest`](../test/Utilities/TestFramework.ForTestingMSTest) framework used to unit-test MSTest itself. Any class that inherits from `TestContainer` is treated as a test class; every `public` parameterless method on that class is treated as a test — no `[TestClass]` or `[TestMethod]` attributes are needed. The constructor runs before each test and `Dispose(bool)` runs after each test. This framework is used only in `test/UnitTests/TestFramework.UnitTests`; all other test projects in this repository use standard MSTest or MTP.
 
+### TestContext.TestAttemptId
+
+An experimental read-only property on `Microsoft.VisualStudio.TestTools.UnitTesting.TestContext` (type `Guid?`, `[Experimental("MSTESTEXP")]`) that identifies one framework invocation of a test. MSTest assigns a new value for every invocation, including each data row and each in-process retry, so overlapping attempts of the same test can be told apart. The value flows with the execution context, so a continuation from an earlier attempt keeps that attempt's ID rather than adopting a later one. It is `null` outside a test invocation, in assembly or class lifecycle methods, or when the adapter does not provide attempt identity. A non-null ID does not mean the attempt is still running. For the one-based in-process retry attempt number, use `TestContext.TestRunCount`. Introduced in [PR #12774](https://github.com/microsoft/testfx/pull/12774).
+
 ### TestCoverageMessage
 
 A public sealed class in `Microsoft.Testing.Platform.Extensions.Messages` (extends `DataWithSessionUid`) published to the MTP message bus by a coverage collector to report a single coverage measurement. Carries: `Scope` ([CoverageScope](#coveragescope)), `Metric` ([CoverageMetric](#coveragemetric)), `CoveredCount`, `CoverableCount` (both `long`), `ProducerId` (a stable, non-empty collector identifier), and optionally `CustomMetricName` (when `Metric == CoverageMetric.Custom`). The platform's [ITestCoverageResult](#itestcoverageresult) aggregator consumes these messages using last-write-wins correlation on the full key `(SessionUid, ProducerId, Scope, Metric, CustomMetricName)`. `Percentage` is a convenience computed property. Introduced in [PR #9896](https://github.com/microsoft/testfx/pull/9896). See also [TestCoverageThresholdMessage](#testcoveragethresholdmessage), [TestCoverageReportMessage](#testcoveragereportmessage).
@@ -646,6 +660,10 @@ A core MTP class (`Microsoft.Testing.Platform.Extensions.Messages.TestNode`) tha
 ### TestRun
 
 A static ambient class (`Microsoft.VisualStudio.TestTools.UnitTesting.TestRun`, currently `[Experimental("MSTESTEXP")]`) that exposes run-wide information about the currently executing test session via `TestRun.Current` (type `ITestRunInfo`). `Current` is never `null`: before discovery is complete for an assembly it returns an empty `ITestRunInfo`; once the adapter has finished filtering, `Current.PlannedTests` contains one [PlannedTest](#plannedtest) per test that will run. Unlike `TestContext.Current` (which is `null` outside test execution), `TestRun.Current` is accessible from `[AssemblyInitialize]`, helper classes, fixtures, and extension code. Scoped per process and per AppDomain (on .NET Framework). See also [PlannedTest](#plannedtest) and RFC 014 (`docs/RFCs/014-TestRun-Current-PlannedTests.md`).
+
+### TestTimeoutGracePeriod
+
+An experimental MSTest setting, in milliseconds, that gives a cooperative `[Timeout]` test time to stop after its cancellation token is canceled. Set it with `TestTimeoutGracePeriod` in `.runsettings` or `mstest:timeout:gracePeriod` in `testconfig.json`; the default `0` turns it off. If the test stops within the grace period, it reports the usual timeout failure. If it is still running after the grace period, MSTest reports it at once as an unresponsive timeout failure that names the test and its attempt ID and points to the [HangDump](#hangdump) extension. The abandoned test body may keep running and can overlap class or assembly teardown. Non-cooperative timeouts keep their deadline behavior. With `RecycleOnUnresponsiveTest` (`mstest:timeout:recycleOnUnresponsiveTest`) enabled, every test that has not started yet is reported as not run once a test is unresponsive. MSTest only reports these results; restarting the test host is the host's responsibility. Introduced in [PR #12774](https://github.com/microsoft/testfx/pull/12774).
 
 ### TFM (Target Framework Moniker)
 
